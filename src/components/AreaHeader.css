@@ -1,0 +1,38 @@
+/* breadcrumb (DESIGN.md): fondo canvas, texto ink-nav, tipografia
+   nav-link (15px/400). El nombre del area funcional es una etiqueta
+   propia del proyecto (DESIGN.md no define un componente para esto),
+   en negrita para distinguirla de la ruta de navegacion. */
+.area-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-6);
+  background-color: var(--color-canvas);
+  border-bottom: 1px solid var(--color-hairline);
+  font-size: 0.8rem;
+}
+
+.area-header-area {
+  font-weight: 700;
+  color: var(--color-ink-nav);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.area-header-ruta {
+  color: var(--color-ink-nav);
+}
+
+.area-header-ruta a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.area-header-ruta a:hover {
+  text-decoration: underline;
+}
+
+.area-header-separador {
+  margin: 0 var(--space-1);
+}

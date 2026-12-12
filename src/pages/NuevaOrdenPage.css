@@ -1,0 +1,247 @@
+.nueva-orden-page {
+  margin: var(--space-8) auto;
+  padding: 0 var(--space-6) var(--space-8);
+  max-width: 640px;
+}
+
+.nueva-orden-page h1 {
+  margin: 0 0 var(--space-4) 0;
+  font-size: 1.3rem;
+}
+
+/* Indicador de paso */
+.asistente-pasos {
+  display: flex;
+  list-style: none;
+  margin: 0 0 var(--space-6) 0;
+  padding: 0;
+  gap: var(--space-3);
+}
+
+.asistente-paso {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  flex: 1;
+  background-color: var(--color-canvas);
+  border: 1px solid var(--color-hairline);
+}
+
+.asistente-paso-numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-band);
+  color: var(--color-ink-nav);
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+
+.asistente-paso-actual {
+  color: var(--color-ink);
+  font-weight: 600;
+  border-color: var(--color-primary);
+}
+
+.asistente-paso-actual .asistente-paso-numero {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.asistente-paso-hecho .asistente-paso-numero {
+  background-color: var(--color-success);
+  color: var(--color-on-primary);
+}
+
+/* Secciones y campos */
+.asistente-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background-color: var(--color-canvas);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+}
+
+.asistente-seccion h2 {
+  font-size: 1.05rem;
+  margin: 0 0 var(--space-2) 0;
+}
+
+.asistente-seccion label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: var(--space-2);
+}
+
+.asistente-seccion input:not([type='number']),
+.asistente-seccion input[type='number'],
+.asistente-seccion select {
+  padding: 0.5rem var(--space-3);
+  font-size: 0.95rem;
+  font-family: inherit;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-canvas);
+  color: var(--color-text);
+}
+
+.asistente-seccion input[aria-invalid='true'],
+.asistente-seccion select[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.asistente-nota {
+  margin: var(--space-1) 0 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.asistente-fecha {
+  min-width: 0;
+  box-sizing: border-box;
+  margin: var(--space-3) 0 0 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.asistente-fecha legend {
+  padding: 0 var(--space-1);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.asistente-fecha-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.asistente-fecha-fila + .asistente-fecha-fila {
+  margin-top: var(--space-3);
+}
+
+/* Los campos (fecha/hora) dentro de esta fila: mismo .form-campo
+   compartido (ver index.css), con un ancho minimo propio para que no
+   queden angostos al lado del otro antes de envolver. */
+.asistente-fecha-fila > .form-campo {
+  flex: 1 1 160px;
+  margin-top: 0;
+}
+
+/* Grupo "Hora prevista" (SelectorHora): mismo estilo de fieldset
+   anidado que el resto del formulario, con su propia fila interna
+   para los dos <select> (hora/minuto). */
+.asistente-hora-prevista {
+  flex: 1 1 220px;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.asistente-hora-prevista legend {
+  padding: 0 var(--space-1);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.asistente-hora-prevista .asistente-fecha-fila > .form-campo {
+  flex: 1 1 90px;
+}
+
+@media (max-width: 480px) {
+  .asistente-fecha-fila {
+    gap: var(--space-2);
+  }
+}
+
+.asistente-fieldset {
+  margin: var(--space-3) 0 0 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-chrome);
+}
+
+.asistente-invalido {
+  border-color: var(--color-danger);
+}
+
+.asistente-buscador {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.asistente-buscador input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.asistente-resultados {
+  list-style: none;
+  margin: var(--space-2) 0 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.asistente-resultados li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background-color: var(--color-canvas);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+
+.asistente-resumen-registro {
+  padding: var(--space-2);
+  background-color: var(--color-canvas);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+
+/* Navegación entre pasos */
+.asistente-navegacion {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Revisión final */
+.asistente-revision {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-4) 0;
+}
+
+.asistente-revision dt {
+  font-weight: 600;
+  color: var(--color-ink-nav);
+  font-size: 0.85rem;
+}
+
+.asistente-revision dd {
+  margin: 0;
+  font-size: 0.95rem;
+}

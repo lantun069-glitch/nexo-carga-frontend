@@ -1,0 +1,288 @@
+.orders-list-page {
+  margin: var(--space-8) 0;
+  padding: 0 var(--space-6);
+}
+
+.orders-list-page h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.orders-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.orders-tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.orders-tab {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: var(--space-3) var(--space-4);
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.orders-tab:hover {
+  color: var(--color-text);
+}
+
+.orders-tab-activa {
+  color: var(--color-primary);
+  font-weight: 600;
+  border-bottom-color: var(--color-primary);
+}
+
+.historial-filtros {
+  /* flex-start, no flex-end (como el resto de .orders-toolbar): este
+     campo tiene una ayuda permanente debajo del input que los demas
+     campos de esta fila no tienen, asi que alinear por el final
+     corriera los otros campos hacia abajo para igualar esa altura. */
+  align-items: flex-start;
+}
+
+.historial-filtro-buscar {
+  /* Crece mas que los campos de fecha en el espacio disponible de la
+     fila - el campo de busqueda es el que mas texto recibe (numero de
+     orden, cliente, patente o producto) y el que menos entraba antes
+     (~220px, texto cortado). */
+  flex: 2 1 260px;
+}
+
+.historial-filtro-buscar .form-campo-ayuda {
+  /* Puede ocupar varias lineas (a proposito, nunca se trunca): el
+     campo crece en alto segun haga falta, sin desbordar. */
+  max-width: 32rem;
+}
+
+.historial-filtros input[type='date'] {
+  padding: 0.5rem var(--space-3);
+  font-size: 0.9rem;
+  font-family: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.historial-filtros input:not([type='date']) {
+  padding: 0.5rem var(--space-3);
+  font-size: 0.9rem;
+  font-family: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  min-width: 14rem;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.historial-filtros-acciones {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  /* Compensa el cambio a align-items:flex-start de arriba: sin esto
+     los botones quedarian a la altura de las etiquetas en vez de los
+     campos. Aproxima la altura de una etiqueta (fuente 0.8rem + su
+     gap al input). */
+  margin-top: 1.5rem;
+}
+
+.orders-toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.orders-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.orders-filtro label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.orders-filtro select {
+  padding: 0.5rem var(--space-3);
+  font-size: 0.9rem;
+  font-family: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  min-width: 10rem;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.orders-error {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+}
+
+.orders-empty {
+  color: var(--color-text-muted);
+  padding: var(--space-6);
+  text-align: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.orders-nota-eta {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  margin: var(--space-2) 0 0 0;
+}
+
+.orders-table-wrap {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.orders-table th,
+.orders-table td {
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.6rem 0.65rem;
+  text-align: left;
+}
+
+.orders-table td {
+  white-space: nowrap;
+}
+
+.orders-table th {
+  background-color: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-align: left;
+  vertical-align: bottom;
+  white-space: normal;
+  min-width: 72px;
+  position: sticky;
+  top: 0;
+}
+
+.orders-table tbody tr:hover {
+  background-color: var(--color-bg);
+}
+
+.orders-table th.num,
+.orders-table td.num {
+  text-align: right;
+}
+
+.orders-table td.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.orders-table th.centro,
+.orders-table td.centro {
+  text-align: center;
+}
+
+.orders-sort-button {
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+.orders-sort-button:hover {
+  color: var(--color-primary);
+}
+
+.orders-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.orders-pagination-info {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .orders-page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .orders-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .orders-pagination {
+    flex-wrap: wrap;
+  }
+
+  .historial-filtros input:not([type='date']) {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .historial-filtros-acciones {
+    /* En columna (ver .orders-toolbar arriba) cada campo ya se apila
+       solo - el margen que compensaba flex-end/flex-start en fila no
+       hace falta y solo agregaria un salto visual de mas. */
+    margin-top: 0;
+  }
+
+  /* Columna menos esencial del historial: en pantallas angostas se
+     prioriza numero/fecha/cliente/patente/cantidad/acciones, que ya
+     alcanzan a necesitar el scroll horizontal de .orders-table-wrap -
+     no se oculta ninguna columna que haga falta para identificar la
+     orden o verificar lo cargado. El dato sigue disponible en el
+     detalle de la orden. */
+  .historial-col-producto {
+    display: none;
+  }
+}

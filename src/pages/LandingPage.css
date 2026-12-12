@@ -1,0 +1,248 @@
+/* Portada pública. navy-hero (DESIGN.md): gradiente anclado en
+   --color-navy, la única superficie "atmosférica" del sistema -
+   reservada a esta página, igual que indica la especificación. */
+
+.landing-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding: 0 var(--space-giant);
+  background-color: var(--color-chrome);
+}
+
+.landing-brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--color-ink);
+}
+
+/* text-link (DESIGN.md): acceso discreto del encabezado, distinto en
+   jerarquía del botón principal del hero - mismo color de acción
+   (--color-primary) pero sin relleno. */
+.landing-topbar-link {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.landing-topbar-link:hover {
+  text-decoration: underline;
+}
+
+.landing-hero {
+  background: linear-gradient(120deg, var(--color-navy) 0%, var(--color-primary-deep) 100%);
+  color: var(--color-on-primary);
+  padding: var(--space-hero) var(--space-giant);
+  text-align: center;
+}
+
+.landing-hero-titulo {
+  color: var(--color-on-primary);
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  font-weight: 700;
+  margin: 0 0 var(--space-md) 0;
+}
+
+.landing-hero-lead {
+  font-size: clamp(1.1rem, 3vw, 1.4rem);
+  margin: 0 0 var(--space-sm) 0;
+  opacity: 0.92;
+}
+
+.landing-hero-frase {
+  font-size: 1rem;
+  max-width: 520px;
+  margin: 0 auto var(--space-giant) auto;
+  opacity: 0.85;
+}
+
+.landing-cta {
+  display: inline-flex;
+}
+
+.landing-circuito {
+  background-color: var(--color-canvas);
+  padding: var(--space-huge) var(--space-giant);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.landing-circuito-titulo {
+  text-align: center;
+  font-size: 1.6rem;
+  margin: 0 0 var(--space-huge) 0;
+}
+
+.landing-circuito-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-giant);
+}
+
+.landing-circuito-item {
+  position: relative;
+  background-color: var(--color-band-lavender);
+  border-radius: var(--radius-lg);
+  padding: var(--space-giant);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Flecha de conexión entre pasos: solo con los 5 pasos en una fila
+   (ver el breakpoint de 1023px más abajo, donde se oculta junto con
+   el cambio a 2/1 columnas). Puramente decorativa. */
+.landing-circuito-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 36px;
+  right: calc(-1 * var(--space-giant) / 2);
+  width: 14px;
+  height: 14px;
+  border-top: 2px solid var(--color-text-muted);
+  border-right: 2px solid var(--color-text-muted);
+  transform: translate(50%, -50%) rotate(45deg);
+}
+
+.landing-circuito-icono {
+  width: 28px;
+  height: 28px;
+  color: var(--color-primary);
+}
+
+.landing-circuito-numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.landing-circuito-item-titulo {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.landing-circuito-item-texto {
+  color: var(--color-ink-body);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.landing-capacidades {
+  background-color: var(--color-band-lavender);
+  padding: var(--space-huge) var(--space-giant);
+}
+
+.landing-capacidades-titulo {
+  text-align: center;
+  font-size: 1.6rem;
+  margin: 0 0 var(--space-huge) 0;
+}
+
+.landing-capacidades-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-giant);
+}
+
+.landing-capacidad {
+  background-color: var(--color-canvas);
+  border-radius: var(--radius-lg);
+  padding: var(--space-giant);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.landing-capacidad-icono {
+  width: 26px;
+  height: 26px;
+  color: var(--color-primary-deep);
+}
+
+.landing-capacidad-titulo {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.landing-capacidad-texto {
+  color: var(--color-ink-body);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.landing-cierre {
+  text-align: center;
+  padding: var(--space-max) var(--space-giant);
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.landing-cierre-titulo {
+  font-size: 1.4rem;
+  margin: 0 0 var(--space-sm) 0;
+}
+
+.landing-cierre-texto {
+  color: var(--color-ink-body);
+  margin: 0;
+}
+
+@media (max-width: 1023px) {
+  .landing-circuito-lista {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .landing-circuito-item::after {
+    display: none;
+  }
+
+  .landing-capacidades-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .landing-circuito-lista {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-capacidades-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-topbar {
+    padding: 0 var(--space-wide);
+  }
+
+  .landing-hero {
+    padding: var(--space-giant) var(--space-wide);
+  }
+
+  .landing-circuito {
+    padding: var(--space-giant) var(--space-wide);
+  }
+
+  .landing-capacidades {
+    padding: var(--space-giant) var(--space-wide);
+  }
+
+  .landing-cierre {
+    padding: var(--space-giant) var(--space-wide);
+  }
+}

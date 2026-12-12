@@ -1,0 +1,502 @@
+/* Estilos globales: variables de diseno (color, espaciado, tipografia)
+   y clases compartidas (botones, foco, utilidades) para que todas las
+   pantallas se vean como un mismo sistema sin agregar una biblioteca
+   de componentes. Cada pantalla conserva su propio .css solo para
+   layout especifico.
+
+   Tokens tomados de DESIGN.md (referencia de diseño del proyecto,
+   /DESIGN.md en la raiz del integrador). Los nombres --space-1..8 y
+   --radius-sm/md ya existian y los usa casi todo el resto del CSS: se
+   mantienen como alias de los tokens nuevos (abajo, con su
+   equivalencia) en vez de renombrar cada archivo, para no romper nada
+   por una migracion masiva. --color-danger/--color-danger-bg no estan
+   en DESIGN.md (es una guia de sitio de marca, no define estados de
+   error de aplicacion): se eligio un rojo que no choca con la
+   paleta documentada, no es parte de la especificacion.
+
+   Tipografia: DESIGN.md pide "72 Brand Variable" (propietaria de SAP).
+   Siguiendo la propia nota del documento sobre sustitutos ("Inter
+   Variable o Source Sans 3 Variable"), se usa Inter si el sistema la
+   tiene instalada, con una cadena de alternativas de sistema como
+   respaldo - no se agrego ninguna fuente nueva al proyecto (sin
+   paquetes npm ni enlaces a una CDN, para no depender de red). */
+
+:root {
+  /* === Paleta DESIGN.md === */
+  --color-primary: #0057d2;
+  --color-primary-deep: #0040b0;
+  --color-on-primary: #ffffff;
+  --color-navy: #022879;
+  --color-sky: #6bc0ff;
+  --color-canvas: #ffffff;
+  --color-chrome: #f5f6f7;
+  --color-band: #eaecee;
+  --color-band-blue: #ebf8ff;
+  --color-band-lavender: #f7f4ff;
+  --color-ink: #000000;
+  --color-ink-lead: #3c3c3c;
+  --color-ink-body: #223548;
+  --color-ink-list: #354a5f;
+  --color-ink-meta: #475e75;
+  --color-ink-nav: #545454;
+  --color-hairline: #475e75;
+
+  /* Alias que ya usaba el resto del proyecto, ahora con los valores de
+     DESIGN.md en vez de los anteriores. */
+  --color-bg: var(--color-chrome);
+  --color-surface: var(--color-canvas);
+  --color-border: var(--color-hairline);
+  --color-text: var(--color-ink-body);
+  --color-text-muted: var(--color-ink-meta);
+  --color-primary-hover: var(--color-primary-deep);
+  --color-primary-contrast: var(--color-on-primary);
+
+  /* Sin equivalente en DESIGN.md (ver nota arriba). */
+  --color-danger: #c0392b;
+  --color-danger-bg: #fdecea;
+  --color-success: #1a7f45;
+  --color-success-bg: #e3f5e8;
+  /* Info reutiliza los propios tokens de DESIGN.md (primary-deep sobre
+     band-blue) en vez de inventar un quinto color: ya es la pareja
+     que la especificacion usa para destacar una franja sin ser una
+     accion ni un error. */
+  --color-info: var(--color-primary-deep);
+  --color-info-bg: var(--color-band-blue);
+
+  /* === Radios DESIGN.md === */
+  --rounded-none: 0px;
+  --rounded-sm: 4px;
+  --rounded-md: 8px;
+  --rounded-lg: 12px;
+  --radius-sm: var(--rounded-sm);
+  --radius-md: var(--rounded-md);
+  --radius-lg: var(--rounded-lg);
+
+  /* === Espaciado DESIGN.md (base 8px) === */
+  --space-xxs: 2px;
+  --space-xs: 3px;
+  --space-sm: 8px;
+  --space-md: 9px;
+  --space-lg: 10px;
+  --space-xl: 12px;
+  --space-xxl: 15px;
+  --space-wide: 16px;
+  --space-section: 20px;
+  --space-giant: 24px;
+  --space-max: 32px;
+  --space-huge: 40px;
+  --space-hero: 48px;
+  --space-band: 56px;
+  --space-page: 72px;
+
+  /* Alias que ya usaba el resto del proyecto (equivalencia exacta o
+     mas cercana dentro de la escala de DESIGN.md). */
+  --space-1: var(--space-xs); /* 3px, antes 4px */
+  --space-2: var(--space-sm); /* 8px, sin cambios */
+  --space-3: var(--space-xl); /* 12px, sin cambios */
+  --space-4: var(--space-wide); /* 16px, sin cambios */
+  --space-6: var(--space-giant); /* 24px, sin cambios */
+  --space-8: var(--space-max); /* 32px, sin cambios */
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
+
+  /* === Tipografia: ver nota sobre sustituto de 72 Brand Variable === */
+  --font-sans: Inter, 'Inter Variable', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, Roboto,
+    Helvetica, Arial, sans-serif;
+
+  /* Ancho maximo compartido por los formularios de alta/accion que
+     viven dentro de un contenedor mas ancho pensado para tablas
+     (Camiones/Choferes, acciones del detalle de orden) - sin esto, el
+     formulario quedaba angosto y pegado al borde izquierdo de un
+     contenedor de hasta 900px. Un solo valor para que todos esos
+     formularios compartan el mismo ancho, nunca uno rigido por
+     pantalla. No se aplica a formularios que YA viven en un
+     contenedor de este mismo ancho (login, configuracion de alarmas,
+     asistente de nueva orden), que no tenian este problema. */
+  --form-ancho-comun: 480px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+/* Encabezados en negro puro (DESIGN.md: "Ink: headings at every
+   level... true black, not a softened near-black"), tracking en 0 en
+   todo el sistema. El contenido de cuerpo usa los tonos slate
+   (ink-body/ink-meta) via --color-text/--color-text-muted. */
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--color-ink);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Utilidad de accesibilidad: visible solo para lectores de pantalla,
+   salvo que reciba foco (ver .skip-link, que la usa para aparecer
+   recien cuando se navega con teclado). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -3rem;
+  z-index: 100;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-weight: 600;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}
+
+/* Foco visible consistente en toda la app, sin depender del estilo
+   nativo del navegador (que varia entre Chrome/Firefox/Safari). */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Botones compartidos por toda la aplicacion. button-primary/
+   button-outline de DESIGN.md: relleno solido en --color-primary con
+   texto --color-on-primary, o su version "quieta" con borde hairline
+   y texto primary-deep. rounded.md (8px) en los dos, igual que pide
+   la especificacion para todo control. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-xxl);
+  font-size: 1rem;
+  font-weight: 500;
+  font-family: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  min-height: 44px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-deep);
+}
+
+.btn-secondary {
+  background-color: var(--color-canvas);
+  color: var(--color-primary-deep);
+  border-color: var(--color-hairline);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-chrome);
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-primary);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* Texto de cuerpo/listas/notas, ya usado por casi toda pantalla
+   (parrafos, celdas, etiquetas de dato) - ver DESIGN.md Content. */
+.text-body {
+  color: var(--color-ink-body);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.text-meta {
+  color: var(--color-ink-meta);
+  font-size: 0.85rem;
+}
+
+/* Etiquetas de estado (1-4), compartidas por la tabla de ordenes y el
+   resumen de inicio - mismo color en los dos lugares (ver
+   src/domain/estados.ts, que fija el mismo color en hex para el
+   grafico). rounded.sm en vez de pill: DESIGN.md no usa formas
+   completamente redondeadas en ningun control. */
+.badge-estado {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-estado-1 {
+  background-color: #eef1f5;
+  color: #475467;
+}
+
+.badge-estado-2 {
+  background-color: var(--color-band-blue);
+  color: var(--color-primary-deep);
+}
+
+.badge-estado-3 {
+  background-color: #fdf2e0;
+  color: #9a6400;
+}
+
+.badge-estado-4 {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+/* Mensajes de estado de carga (error/vacio), compartidos por las
+   pantallas que consultan al backend. state-empty sigue el patron de
+   DESIGN.md ex-empty-state-card: fondo canvas, rounded.lg, relleno
+   generoso. */
+.state-error {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+  padding: var(--space-xl);
+  border-radius: var(--radius-sm);
+}
+
+.state-error::before {
+  content: '⚠ ';
+}
+
+/* Aviso neutral (ej. "su sesión expiró", avisos informativos que no
+   son un error) y confirmacion de exito, mismo tratamiento visual que
+   .state-error pero con su propio color - para que las cuatro
+   categorias (error/exito/informacion, mas la nota neutral ya
+   existente en .asistente-nota/.state-empty) se distingan por forma Y
+   color, nunca solo por color. */
+.state-info {
+  color: var(--color-info);
+  background-color: var(--color-info-bg);
+  padding: var(--space-xl);
+  border-radius: var(--radius-sm);
+}
+
+.state-info::before {
+  content: 'ℹ ';
+}
+
+.state-success {
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+  padding: var(--space-xl);
+  border-radius: var(--radius-sm);
+}
+
+.state-success::before {
+  content: '✓ ';
+}
+
+/* Contenedor de un campo de formulario: etiqueta arriba, control
+   debajo, ayuda/error debajo del control (ver .campo-error) - un solo
+   patron reutilizado por todas las altas (asistente de nueva orden,
+   camiones, choferes). Se agrego porque un <label>/<input> sueltos
+   dentro de un <fieldset> SIN flex-direction:column quedan como
+   elementos en linea (label es inline, input es inline-block por
+   default) y el navegador los acomoda uno junto al otro segun el
+   ancho disponible - eso mezclaba etiquetas y campos en las altas
+   "nuevo" del asistente (cliente/producto/camion/chofer), que viven
+   dentro de .asistente-fieldset, un contenedor sin ese display. Al
+   envolver cada campo en su propio .form-campo (display:flex en
+   columna), el layout no depende de que el padre tambien lo sea. */
+.form-campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-3);
+  min-width: 0;
+}
+
+.form-campo:first-child {
+  margin-top: 0;
+}
+
+.form-campo > label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-ink-nav);
+}
+
+.form-campo > input,
+.form-campo > select,
+.form-campo > textarea {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0.5rem var(--space-xl);
+  font-size: 0.95rem;
+  font-family: inherit;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-canvas);
+  color: var(--color-text);
+}
+
+.form-campo-ayuda {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+/* Botones/enlaces para cambiar de modo (buscar <-> nuevo, cambiar
+   seleccion), siempre separados de los campos por una regla visible -
+   nunca pegados al ultimo input o mensaje de error. */
+.form-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-hairline);
+}
+
+/* Error de un campo puntual (compartido por todos los formularios:
+   login, asistente de nueva orden, altas de camion/chofer, acciones
+   del circuito, configuracion de alarmas). Antes vivia solo en
+   LoginPage.css y por accidente de bundling funcionaba en otras
+   paginas tambien - ahora es una clase global real, con icono ademas
+   del color/borde para no depender solo del color. */
+.campo-error {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  color: var(--color-danger);
+  font-size: 0.8rem;
+  margin: var(--space-1) 0 0 0;
+}
+
+.campo-error::before {
+  content: '⚠';
+  flex-shrink: 0;
+}
+
+/* Borde rojo en cualquier control invalido, sin importar la pagina -
+   antes cada formulario definia esta regla por separado (o no la
+   definia). El color nunca es la unica senal: siempre acompaña a
+   .campo-error (icono + texto) y a aria-invalid/aria-describedby. */
+input[aria-invalid='true'],
+select[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.state-empty {
+  color: var(--color-text-muted);
+  padding: var(--space-giant);
+  text-align: center;
+  background-color: var(--color-canvas);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+}
+
+/* Bloqueo de acceso por rol (ver ProtectedRoute) - mismo tratamiento
+   visual que un error de carga, pero con un camino claro de vuelta. */
+.acceso-denegado {
+  margin: var(--space-8) auto;
+  padding: 0 var(--space-6);
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+/* Envoltorio con scroll horizontal propio: sin esto, en una ventana
+   angosta (390px) el navegador agranda todo el layout de la pagina
+   para no recortar la tabla, en vez de limitarse a desplazarla a ella
+   sola (comprobado con emulacion de viewport real, no solo recorte
+   visual). */
+.tabla-datos-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Tabla de datos compartida (listado de ordenes, historico): chrome
+   con encabezados tipo subhead sobre celdas caption y filas separadas
+   por hairline, igual que DESIGN.md ex-data-table-cell. */
+.tabla-datos {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.tabla-datos th,
+.tabla-datos td {
+  padding: var(--space-xl) var(--space-wide);
+  border-bottom: 1px solid var(--color-hairline);
+  text-align: left;
+}
+
+.tabla-datos th {
+  font-weight: 500;
+  color: var(--color-ink-nav);
+}
+
+.tabla-datos .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla-datos .centro {
+  text-align: center;
+}
+
+/* Quien prefiere menos movimiento no debe tener transiciones ni
+   animaciones que compitan con la lectura de datos que se actualizan
+   solos (polling): esto apaga toda transicion/animacion/desplazamiento
+   suave de la aplicacion, sin ocultar ningun contenido. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

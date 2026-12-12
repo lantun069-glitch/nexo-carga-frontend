@@ -1,0 +1,99 @@
+/* nav-bar (DESIGN.md): fondo chrome, texto ink-nav, 60px de alto,
+   sin bordes redondeados. */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  min-height: 60px;
+  padding: var(--space-3) var(--space-6);
+  background-color: var(--color-chrome);
+  color: var(--color-ink-nav);
+}
+
+.app-header-brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--color-ink);
+  margin-right: var(--space-4);
+}
+
+.app-header-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  flex: 1;
+}
+
+.app-header-link {
+  color: var(--color-ink-nav);
+  text-decoration: none;
+  font-weight: 400;
+  font-size: 0.95rem;
+  padding: var(--space-2) 0;
+  border-bottom: 2px solid transparent;
+}
+
+.app-header-link:hover {
+  color: var(--color-primary);
+}
+
+.app-header-link.is-active {
+  color: var(--color-primary);
+  font-weight: 500;
+  border-bottom-color: var(--color-primary);
+}
+
+/* Etiqueta de rol activo, junto al usuario. */
+.app-header-rol {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-band-blue);
+  color: var(--color-primary-deep);
+}
+
+.app-header-user {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.app-header-username {
+  font-size: 0.9rem;
+  color: var(--color-ink-nav);
+}
+
+@media (max-width: 560px) {
+  .app-header {
+    justify-content: center;
+  }
+
+  .app-header-brand {
+    width: 100%;
+    text-align: center;
+    margin-right: 0;
+  }
+
+  .app-header-nav {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .app-header-user {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .app-header-username {
+    display: none;
+  }
+}

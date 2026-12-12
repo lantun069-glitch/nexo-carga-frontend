@@ -1,0 +1,68 @@
+.camiones-page {
+  margin: var(--space-8) auto;
+  padding: 0 var(--space-6);
+  max-width: 900px;
+}
+
+.camiones-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.camiones-header h1 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.camiones-buscador {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.camiones-buscador input {
+  flex: 1;
+  padding: 0.55rem var(--space-3);
+  font-size: 0.95rem;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.camiones-alta-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  max-width: var(--form-ancho-comun);
+  margin: 0 auto var(--space-4);
+  padding: var(--space-4);
+  background-color: var(--color-band-lavender);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+}
+
+.camiones-alta-form label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: var(--space-2);
+}
+
+.camiones-alta-form input {
+  padding: 0.5rem var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-canvas);
+}
+
+.camiones-alta-form .btn {
+  margin-top: var(--space-3);
+  align-self: flex-start;
+}
+
+.camiones-detalle-fila {
+  background-color: var(--color-chrome);
+  font-size: 0.85rem;
+}
