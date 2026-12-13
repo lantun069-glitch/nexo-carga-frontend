@@ -8,7 +8,7 @@ import { EstadoBadge } from '../components/EstadoBadge'
 import { ESTADO_LABELS } from '../domain/estados'
 import { INTERVALO_POLLING_MS, usePolling } from '../hooks/usePolling'
 import { mensajeDeErrorHttp } from '../utils/erroresApi'
-import { formatearEta, formatearFecha, formatearNumero, formatearTranscurrido } from '../utils/formato'
+import { formatearDensidad, formatearEta, formatearFecha, formatearNumero, formatearTranscurrido } from '../utils/formato'
 import './OrdersListPage.css'
 
 /**
@@ -160,7 +160,7 @@ function OrdenesEnCursoTab() {
     return () => clearInterval(id)
   }, [])
 
-  const cargar = useCallback(() => {
+  const cargar = useCallback((opts?: { silencioso?: boolean }) => {
     // Cancela la solicitud anterior si todavia esta en vuelo: cubre
     // tanto un cambio de filtro/pagina/orden como un ciclo de polling
     // que todavia no habia terminado (ver usePolling mas abajo) -
@@ -170,7 +170,15 @@ function OrdenesEnCursoTab() {
     const controller = new AbortController()
     abortRef.current = controller
 
-    setLoading(true)
+    // silencioso: el ciclo de polling en segundo plano (ver usePolling
+    // mas abajo) nunca toca `loading` - si lo hiciera, el boton
+    // "Actualizar" y los controles deshabilitados por `loading`
+    // parpadearian solos cada INTERVALO_POLLING_MS. Una carga inicial,
+    // un cambio de filtro/pagina/orden o un click en "Actualizar" sí
+    // son carga/actualización "visibles" y mantienen el comportamiento
+    // de siempre.
+    const silencioso = opts?.silencioso ?? false
+    if (!silencioso) setLoading(true)
     setError(null)
 
     // Siempre se filtra por estados (nunca "todas las ordenes", que
@@ -194,7 +202,7 @@ function OrdenesEnCursoTab() {
         setError(mensajeDeError(err))
       })
       .finally(() => {
-        if (abortRef.current === controller) {
+        if (abortRef.current === controller && !silencioso) {
           setLoading(false)
         }
       })
@@ -205,7 +213,7 @@ function OrdenesEnCursoTab() {
     return () => abortRef.current?.abort()
   }, [cargar])
 
-  usePolling(cargar, INTERVALO_POLLING_MS)
+  usePolling(() => cargar({ silencioso: true }), INTERVALO_POLLING_MS)
 
   function handleEstadoChange(nuevoEstado: string) {
     setEstadoFiltro(nuevoEstado)
@@ -260,7 +268,7 @@ function OrdenesEnCursoTab() {
 
         <button
           type="button"
-          className="btn btn-secondary"
+          className="btn btn-secondary btn-ancho-estable"
           onClick={() => {
             setAvisoActualizacion('Actualizando la lista de órdenes…')
             cargar().then(() => setAvisoActualizacion('Lista de órdenes actualizada.'))
@@ -309,7 +317,7 @@ function OrdenesEnCursoTab() {
                 ))}
                 <th>Patente</th>
                 <th className="num">Temperatura (°C)</th>
-                <th className="num">Densidad</th>
+                <th className="num">Densidad (g/cm³)</th>
                 <th className="num">Caudal (kg/h)</th>
                 <th className="num">Tiempo transcurrido</th>
                 <th className="num">ETA</th>
@@ -332,7 +340,7 @@ function OrdenesEnCursoTab() {
                   <td>{formatearFecha(orden.fechaUltimaLectura)}</td>
                   <td>{orden.patenteCamion}</td>
                   <td className="num">{formatearNumero(orden.ultimaTemperaturaC)}</td>
-                  <td className="num">{formatearNumero(orden.ultimaDensidad)}</td>
+                  <td className="num">{formatearDensidad(orden.ultimaDensidad)}</td>
                   <td className="num">{formatearNumero(orden.ultimoCaudalKgH)}</td>
                   <td className="num">{formatearTranscurrido(orden.estado, orden.fechaInicioCarga)}</td>
                   <td className="num">{formatearEta(orden.estado, orden.etaMinutos)}</td>

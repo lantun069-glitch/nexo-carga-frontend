@@ -133,9 +133,9 @@ export async function obtenerResumenEstados(signal?: AbortSignal): Promise<Resum
  * conceptos, nunca mostrar uno como si fuera el otro. Cualquier campo
  * puede ser null (ver docs/contrato-f7-conciliacion-ui.md): se
  * muestra "Sin datos", nunca 0. densidad/ultimaDensidad/
- * promedioDensidad no tienen unidad confirmada - no se etiqueta como
- * "adimensional" ni se inventa una (ver docs/fuentes.md, DATO
- * FALTANTE).
+ * promedioDensidad se etiquetan en g/cm³ (DECISIÓN DEL EQUIPO, ver
+ * utils/formato.ts y docs/fuentes.md) - el valor numérico que viaja
+ * en este campo no cambia por esa etiqueta.
  */
 export interface ConciliacionOrden {
   orderNumber: number

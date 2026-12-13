@@ -135,9 +135,14 @@ export function formatearTemperaturaC(valor: number | null): string {
   return valor === null ? 'Sin datos' : `${formatearNumeroEs(valor, 2)} °C`
 }
 
-/** Sin unidad: no confirmada por la fuente, ver docs/fuentes.md (DATO FALTANTE). */
+/**
+ * Unidad g/cm³: DECISIÓN DEL EQUIPO (no una confirmación de la cátedra),
+ * consistente con el rango 0-1 observado en los datos de ejemplo citado
+ * en la fuente (ver docs/fuentes.md). No afecta el valor ni la precisión
+ * recibidos del backend, solo la etiqueta mostrada.
+ */
 export function formatearDensidad(valor: number | null): string {
-  return formatearNumeroEs(valor, 4)
+  return valor === null ? 'Sin datos' : `${formatearNumeroEs(valor, 4)} g/cm³`
 }
 
 export function formatearCaudalKgH(valor: number | null): string {

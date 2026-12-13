@@ -16,7 +16,7 @@ const PASOS_CIRCUITO = [
   },
   {
     titulo: 'Carga',
-    texto: 'El instrumento activado reporta la telemetría de la carga en curso: masa acumulada, temperatura, densidad y caudal.',
+    texto: 'El instrumento activado reporta la telemetría de la carga en curso: masa acumulada, temperatura, densidad (g/cm³) y caudal.',
     icono: 'carga' as const,
   },
   {
@@ -41,7 +41,7 @@ const CAPACIDADES = [
   {
     titulo: 'Monitoreo de carga',
     texto:
-      'Seguimiento de la telemetría de la carga en curso -masa acumulada, temperatura, densidad y caudal- con actualización automática.',
+      'Seguimiento de la telemetría de la carga en curso -masa acumulada, temperatura, densidad (g/cm³) y caudal- con actualización automática.',
     icono: 'monitoreo' as const,
   },
   {

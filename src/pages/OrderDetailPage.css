@@ -154,9 +154,28 @@
   color: var(--color-text);
 }
 
-.detalle-form .btn {
+/* Solo el boton que cuelga directo de .detalle-form (la accion sin
+   campos "Cerrar carga", ver mas abajo): los formularios con campos
+   (tara/activacion/pesaje final) agrupan su boton dentro de
+   .form-acciones (ver index.css), que ya pone su propio margen y
+   separador - este selector ya no los alcanza (no son hijos
+   directos), asi que no se duplica el espaciado. */
+.detalle-form > .btn {
   align-self: flex-start;
   margin-top: var(--space-2);
+}
+
+/* Acción sin campos (ej. "Cerrar carga"): sin un input que fije la
+   alineación a la izquierda, el subtítulo y el botón quedan centrados
+   dentro del mismo ancho común del resto de los formularios de esta
+   sección - evita un botón aislado pegado al margen izquierdo. */
+.detalle-form.detalle-form-cierre {
+  align-items: center;
+  text-align: center;
+}
+
+.detalle-form.detalle-form-cierre > .btn {
+  align-self: center;
 }
 
 .detalle-clave-aviso {

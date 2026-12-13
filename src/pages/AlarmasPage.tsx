@@ -58,7 +58,7 @@ export function AlarmasPage() {
   // parpadear la lista vacía cada pocos segundos sin motivo.
   const mostrandoOrderNumberRef = useRef<number | null>(null)
 
-  const cargar = useCallback(() => {
+  const cargar = useCallback((opts?: { silencioso?: boolean }) => {
     if (!numeroValido) {
       setAlarmas([])
       setError('Número de orden inválido.')
@@ -72,7 +72,12 @@ export function AlarmasPage() {
     abortRef.current?.abort()
     const controller = new AbortController()
     abortRef.current = controller
-    setLoading(true)
+    // silencioso: mismo criterio que OrdersListPage/WelcomePage - el
+    // ciclo de polling en segundo plano nunca toca `loading`, para que
+    // "Cargando…" no aparezca y desaparezca solo cada
+    // INTERVALO_POLLING_MS una vez que la lista ya se mostró.
+    const silencioso = opts?.silencioso ?? false
+    if (!silencioso) setLoading(true)
     setError(null)
 
     return obtenerAlarmas(orderNumber, controller.signal)
@@ -87,7 +92,7 @@ export function AlarmasPage() {
         setError(mensajeDeError(err, orderNumber))
       })
       .finally(() => {
-        if (abortRef.current === controller) {
+        if (abortRef.current === controller && !silencioso) {
           setLoading(false)
         }
       })
@@ -98,7 +103,7 @@ export function AlarmasPage() {
     return () => abortRef.current?.abort()
   }, [cargar])
 
-  usePolling(cargar, INTERVALO_POLLING_MS)
+  usePolling(() => cargar({ silencioso: true }), INTERVALO_POLLING_MS)
 
   function handleAceptar(idAlarma: number) {
     if (enviando !== null) return

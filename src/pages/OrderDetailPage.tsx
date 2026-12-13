@@ -299,7 +299,7 @@ function SeccionTelemetria({ detalle, historico }: { detalle: OrdenDetalle; hist
                 <th>Fecha</th>
                 <th className="num">Masa (kg)</th>
                 <th className="num">Temperatura (°C)</th>
-                <th className="num">Densidad</th>
+                <th className="num">Densidad (g/cm³)</th>
                 <th className="num">Caudal (kg/h)</th>
               </tr>
             </thead>
@@ -496,9 +496,11 @@ function SeccionAcciones({ detalle, onCambio }: { detalle: OrdenDetalle; onCambi
               {taraError}
             </p>
           )}
-          <button type="submit" className="btn btn-primary" disabled={taraEnviando}>
-            {taraEnviando ? 'Registrando…' : 'Registrar tara'}
-          </button>
+          <div className="form-acciones">
+            <button type="submit" className="btn btn-primary" disabled={taraEnviando}>
+              {taraEnviando ? 'Registrando…' : 'Registrar tara'}
+            </button>
+          </div>
         </form>
       )}
 
@@ -532,14 +534,16 @@ function SeccionAcciones({ detalle, onCambio }: { detalle: OrdenDetalle; onCambi
               {activacionError}
             </p>
           )}
-          <button type="submit" className="btn btn-primary" disabled={activando}>
-            {activando ? 'Activando…' : 'Activar'}
-          </button>
+          <div className="form-acciones">
+            <button type="submit" className="btn btn-primary" disabled={activando}>
+              {activando ? 'Activando…' : 'Activar'}
+            </button>
+          </div>
         </form>
       )}
 
       {mostrarCierre && (
-        <div className="detalle-form">
+        <div className="detalle-form detalle-form-cierre">
           <h3 className="detalle-subtitulo">Cierre</h3>
           {cierreError && (
             <p className="state-error" role="alert">
@@ -577,9 +581,11 @@ function SeccionAcciones({ detalle, onCambio }: { detalle: OrdenDetalle; onCambi
               {pesajeError}
             </p>
           )}
-          <button type="submit" className="btn btn-primary" disabled={pesajeEnviando}>
-            {pesajeEnviando ? 'Registrando…' : 'Registrar pesaje final'}
-          </button>
+          <div className="form-acciones">
+            <button type="submit" className="btn btn-primary" disabled={pesajeEnviando}>
+              {pesajeEnviando ? 'Registrando…' : 'Registrar pesaje final'}
+            </button>
+          </div>
         </form>
       )}
     </section>

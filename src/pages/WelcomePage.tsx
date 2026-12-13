@@ -66,12 +66,18 @@ export function WelcomePage() {
   // pise a una mas nueva en cualquiera de los dos casos.
   const abortRef = useRef<AbortController | null>(null)
 
-  const cargar = useCallback(() => {
+  const cargar = useCallback((opts?: { silencioso?: boolean }) => {
     abortRef.current?.abort()
     const controller = new AbortController()
     abortRef.current = controller
 
-    setLoading(true)
+    // silencioso: igual criterio que OrdersListPage - el ciclo de
+    // polling en segundo plano (ver usePolling mas abajo) nunca toca
+    // `loading`, para que el boton "Actualizar" no parpadee solo cada
+    // INTERVALO_POLLING_MS. La carga inicial y el click en
+    // "Actualizar" siguen mostrando el mismo feedback de siempre.
+    const silencioso = opts?.silencioso ?? false
+    if (!silencioso) setLoading(true)
     setError(null)
 
     return Promise.all([
@@ -95,7 +101,7 @@ export function WelcomePage() {
         setError(mensajeDeError(err))
       })
       .finally(() => {
-        if (abortRef.current === controller) {
+        if (abortRef.current === controller && !silencioso) {
           setLoading(false)
         }
       })
@@ -106,7 +112,7 @@ export function WelcomePage() {
     return () => abortRef.current?.abort()
   }, [cargar])
 
-  usePolling(cargar, INTERVALO_POLLING_MS)
+  usePolling(() => cargar({ silencioso: true }), INTERVALO_POLLING_MS)
 
   const total = resumen?.total ?? 0
   const datos = ESTADOS.map((estado) => {
@@ -133,12 +139,15 @@ export function WelcomePage() {
               + Nueva orden
             </Link>
           )}
-          <button type="button" className="btn btn-secondary" onClick={cargar} disabled={loading}>
+          <button type="button" className="btn btn-secondary btn-ancho-estable" onClick={() => cargar()} disabled={loading}>
             {loading ? 'Actualizando…' : 'Actualizar'}
           </button>
-          {actualizadoEn && (
-            <span className="welcome-actualizado">Actualizado: {formatearFechaHora(actualizadoEn)}</span>
-          )}
+          {/* Se renderiza siempre (no solo cuando hay actualizadoEn) para
+              que el ancho de esta fila no salte al llegar la primera
+              respuesta - antes de esa primera respuesta queda vacio. */}
+          <span className="welcome-actualizado">
+            {actualizadoEn ? `Actualizado: ${formatearFechaHora(actualizadoEn)}` : ''}
+          </span>
         </div>
       </div>
 

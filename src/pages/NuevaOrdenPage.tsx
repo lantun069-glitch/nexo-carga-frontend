@@ -1391,9 +1391,11 @@ function Paso3Confirmar({
           </p>
         )}
 
-        <button type="submit" className="btn btn-primary" disabled={enviando}>
-          {enviando ? 'Recibiendo orden…' : 'Recibir orden'}
-        </button>
+        <div className="form-acciones">
+          <button type="submit" className="btn btn-primary" disabled={enviando}>
+            {enviando ? 'Recibiendo orden…' : 'Recibir orden'}
+          </button>
+        </div>
       </form>
     </section>
   )

@@ -26,9 +26,12 @@ ningún cambio de backend, contrato ni permisos.
   real de cada columna - un número JSON no conserva la escala de un
   `BigDecimal`) y `formatearDiferenciaKg` (signo explícito, nunca
   oculto; presentación neutral, una diferencia ≠ 0 no es un rechazo
-  automático - no hay tolerancia exigida por la fuente). `Densidad`
-  nunca se etiqueta "adimensional" ni se le inventa una unidad - sigue
-  como DATO FALTANTE (ver `docs/fuentes.md` del backend).
+  automático - no hay tolerancia exigida por la fuente). `Densidad` se
+  etiqueta en g/cm³ (DECISIÓN DEL EQUIPO, 2026-12-12 - no una
+  confirmación de la cátedra; la inconsistencia físic/unidad con la
+  consigna escrita sigue como DATO FALTANTE sin resolver, ver
+  `docs/fuentes.md` del backend); no cambia el valor ni la precisión
+  recibidos del backend, solo la etiqueta mostrada.
 - `ConciliacionPage.tsx`/`.css` (nuevo), ruta
   `/ordenes/:orderNumber/conciliacion`: encabezado (número de orden +
   badge "Finalizada", reutiliza `EstadoBadge`) + "Volver a órdenes";
