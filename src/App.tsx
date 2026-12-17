@@ -1,6 +1,7 @@
 import { Navigate, Route, BrowserRouter, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { ProtectedRoute } from './auth/ProtectedRoute'
+import { ScrollToTop } from './components/ScrollToTop'
 import { AlarmasPage } from './pages/AlarmasPage'
 import { CamionesPage } from './pages/CamionesPage'
 import { ChoferesPage } from './pages/ChoferesPage'
@@ -17,6 +18,7 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <ScrollToTop />
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />

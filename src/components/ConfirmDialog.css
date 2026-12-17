@@ -1,0 +1,53 @@
+.confirm-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(2, 40, 121, 0.45); /* --color-navy con transparencia */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  z-index: 200;
+}
+
+.confirm-dialog {
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-6);
+}
+
+.confirm-dialog-titulo {
+  margin: 0 0 var(--space-3) 0;
+  font-size: 1.1rem;
+}
+
+.confirm-dialog-descripcion {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.confirm-dialog-advertencia {
+  margin: var(--space-2) 0 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.confirm-dialog-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.confirm-dialog-btn-eliminar {
+  background-color: var(--color-danger);
+  color: var(--color-on-primary);
+}
+
+.confirm-dialog-btn-eliminar:hover:not(:disabled) {
+  background-color: #a53123; /* --color-danger oscurecido, mismo criterio que --color-primary-deep */
+}

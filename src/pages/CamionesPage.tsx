@@ -1,17 +1,28 @@
 import axios from 'axios'
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { crearCamion, listarCamiones, obtenerCamion, type CamionDetalle, type CamionResumen } from '../api/referenciasApi'
+import {
+  crearCamion,
+  eliminarCamion,
+  listarCamiones,
+  modificarCamion,
+  obtenerCamion,
+  type CamionDetalle,
+  type CamionResumen,
+} from '../api/referenciasApi'
 import { AreaHeader } from '../components/AreaHeader'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { useAuth } from '../auth/useAuth'
 import { erroresDeCampoPorNombre, mensajeDeErrorHttp } from '../utils/erroresApi'
 import { ayudaDecimal, validarDecimal } from '../utils/validacion'
 import './CamionesPage.css'
 
+type FormularioCamionEstado = { modo: 'alta' } | { modo: 'editar'; camion: CamionDetalle } | null
+
 /**
  * Gestión de camiones: listado paginado, búsqueda, consulta de
- * detalle (expandible inline, sin ruta propia) y alta para
- * supervisor. Reutiliza la misma entidad/repositorio que la
- * recepción de órdenes - no hay edición ni borrado en este bloque.
+ * detalle (expandible inline, sin ruta propia), alta, modificación y
+ * eliminación para supervisor. Reutiliza la misma entidad/repositorio
+ * que la recepción de órdenes.
  */
 export function CamionesPage() {
   const { roles } = useAuth()
@@ -26,7 +37,11 @@ export function CamionesPage() {
   const [error, setError] = useState<string | null>(null)
   const [expandidoId, setExpandidoId] = useState<number | null>(null)
   const [detalle, setDetalle] = useState<CamionDetalle | null>(null)
-  const [mostrarAlta, setMostrarAlta] = useState(false)
+  const [formulario, setFormulario] = useState<FormularioCamionEstado>(null)
+  const [eliminarObjetivo, setEliminarObjetivo] = useState<CamionResumen | null>(null)
+  const [eliminando, setEliminando] = useState(false)
+  const [errorEliminacion, setErrorEliminacion] = useState<string | null>(null)
+  const [avisoAccion, setAvisoAccion] = useState('')
 
   const abortRef = useRef<AbortController | null>(null)
 
@@ -74,6 +89,41 @@ export function CamionesPage() {
     obtenerCamion(id).then(setDetalle)
   }
 
+  function iniciarEdicion(id: number) {
+    setErrorEliminacion(null)
+    obtenerCamion(id).then((c) => setFormulario({ modo: 'editar', camion: c }))
+  }
+
+  function pedirEliminacion(c: CamionResumen) {
+    setErrorEliminacion(null)
+    setEliminarObjetivo(c)
+  }
+
+  function cancelarEliminacion() {
+    if (eliminando) return
+    setEliminarObjetivo(null)
+    setErrorEliminacion(null)
+  }
+
+  function confirmarEliminacion() {
+    if (!eliminarObjetivo || eliminando) return
+    const objetivo = eliminarObjetivo
+    setEliminando(true)
+    setErrorEliminacion(null)
+    eliminarCamion(objetivo.id)
+      .then(() => {
+        setAvisoAccion(`Camión ${objetivo.externalCode} eliminado.`)
+        if (expandidoId === objetivo.id) {
+          setExpandidoId(null)
+          setDetalle(null)
+        }
+        setEliminarObjetivo(null)
+        cargar()
+      })
+      .catch((err) => setErrorEliminacion(mensajeDeErrorHttp(err)))
+      .finally(() => setEliminando(false))
+  }
+
   return (
     <>
       <AreaHeader area="Circuito de órdenes" ruta={[{ etiqueta: 'Panel', to: '/panel' }, { etiqueta: 'Camiones' }]} />
@@ -81,19 +131,38 @@ export function CamionesPage() {
         <div className="camiones-header">
           <h1>Camiones</h1>
           {esSupervisor && (
-            <button type="button" className="btn btn-primary" onClick={() => setMostrarAlta((m) => !m)}>
-              {mostrarAlta ? 'Cancelar' : '+ Nuevo camión'}
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setFormulario((f) => (f?.modo === 'alta' ? null : { modo: 'alta' }))}
+            >
+              {formulario?.modo === 'alta' ? 'Cancelar' : '+ Nuevo camión'}
             </button>
           )}
         </div>
 
         {!esSupervisor && (
           <p className="asistente-nota">
-            Solo un supervisor puede registrar camiones nuevos. Como operador, podés consultarlos.
+            Solo un supervisor puede registrar, modificar o eliminar camiones. Como operador, podés consultarlos.
           </p>
         )}
 
-        {mostrarAlta && esSupervisor && <FormularioAltaCamion onCreado={() => { setMostrarAlta(false); cargar() }} />}
+        <span className="visually-hidden" role="status" aria-live="polite">
+          {avisoAccion}
+        </span>
+
+        {formulario && esSupervisor && (
+          <FormularioCamion
+            modo={formulario.modo}
+            camion={formulario.modo === 'editar' ? formulario.camion : undefined}
+            onGuardado={() => {
+              setFormulario(null)
+              setAvisoAccion(formulario.modo === 'editar' ? 'Camión modificado.' : 'Camión registrado.')
+              cargar()
+            }}
+            onCancelar={() => setFormulario(null)}
+          />
+        )}
 
         <form className="camiones-buscador" onSubmit={handleBuscarSubmit}>
           <label htmlFor="buscar-camion" className="visually-hidden">
@@ -127,7 +196,7 @@ export function CamionesPage() {
                 <th>Código externo</th>
                 <th>Patente</th>
                 <th className="num">Capacidad (kg)</th>
-                <th>Detalle</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -138,9 +207,21 @@ export function CamionesPage() {
                     <td>{c.patente}</td>
                     <td className="num">{c.capacidadKg}</td>
                     <td>
-                      <button type="button" className="btn-link" onClick={() => expandir(c.id)}>
-                        {expandidoId === c.id ? 'Ocultar' : 'Ver detalle'}
-                      </button>
+                      <div className="camiones-acciones">
+                        <button type="button" className="btn-link" onClick={() => expandir(c.id)}>
+                          {expandidoId === c.id ? 'Ocultar' : 'Ver detalle'}
+                        </button>
+                        {esSupervisor && (
+                          <>
+                            <button type="button" className="btn-link" onClick={() => iniciarEdicion(c.id)}>
+                              Editar
+                            </button>
+                            <button type="button" className="btn-link btn-link-peligro" onClick={() => pedirEliminacion(c)}>
+                              Eliminar
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                   {expandidoId === c.id && (
@@ -182,15 +263,43 @@ export function CamionesPage() {
           </div>
         )}
       </main>
+
+      <ConfirmDialog
+        abierto={eliminarObjetivo !== null}
+        titulo="¿Eliminar camión?"
+        descripcion={
+          eliminarObjetivo ? `Se eliminará el camión ${eliminarObjetivo.patente} (${eliminarObjetivo.externalCode}).` : ''
+        }
+        confirmando={eliminando}
+        error={errorEliminacion}
+        onConfirmar={confirmarEliminacion}
+        onCancelar={cancelarEliminacion}
+      />
     </>
   )
 }
 
-function FormularioAltaCamion({ onCreado }: { onCreado: () => void }) {
-  const [externalCode, setExternalCode] = useState('')
-  const [patente, setPatente] = useState('')
-  const [descripcion, setDescripcion] = useState('')
-  const [capacidadKg, setCapacidadKg] = useState('')
+/**
+ * Alta o modificación de un camión (ampliación del ABM): mismo formulario
+ * y mismas validaciones en los dos modos, solo cambia a qué función de la
+ * API llama y el texto de los botones. En modo "editar" precarga los
+ * datos actuales del camión recibido por props.
+ */
+function FormularioCamion({
+  modo,
+  camion,
+  onGuardado,
+  onCancelar,
+}: {
+  modo: 'alta' | 'editar'
+  camion?: CamionDetalle
+  onGuardado: () => void
+  onCancelar: () => void
+}) {
+  const [externalCode, setExternalCode] = useState(camion?.externalCode ?? '')
+  const [patente, setPatente] = useState(camion?.patente ?? '')
+  const [descripcion, setDescripcion] = useState(camion?.descripcion ?? '')
+  const [capacidadKg, setCapacidadKg] = useState(camion ? String(camion.capacidadKg) : '')
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [erroresCampo, setErroresCampo] = useState<Record<string, string>>({})
@@ -211,19 +320,15 @@ function FormularioAltaCamion({ onCreado }: { onCreado: () => void }) {
     }
     setEnviando(true)
     setError(null)
-    crearCamion({
+    const datos = {
       externalCode: externalCode.trim(),
       patente: patente.trim(),
       descripcion: descripcion.trim() || undefined,
       capacidadKg: Number(capacidadKg),
-    })
-      .then(() => {
-        setExternalCode('')
-        setPatente('')
-        setDescripcion('')
-        setCapacidadKg('')
-        onCreado()
-      })
+    }
+    const solicitud = modo === 'editar' && camion ? modificarCamion(camion.id, datos) : crearCamion(datos)
+    solicitud
+      .then(() => onGuardado())
       .catch((err) => {
         setErroresCampo(erroresDeCampoPorNombre(err))
         setError(mensajeDeErrorHttp(err))
@@ -232,7 +337,8 @@ function FormularioAltaCamion({ onCreado }: { onCreado: () => void }) {
   }
 
   return (
-    <form className="camiones-alta-form" onSubmit={handleSubmit} noValidate>
+    <form className="camiones-alta-form" onSubmit={handleSubmit} noValidate aria-label={modo === 'editar' ? 'Editar camión' : 'Nuevo camión'}>
+      <h2>{modo === 'editar' ? `Editar camión (${camion?.externalCode})` : 'Nuevo camión'}</h2>
       <div className="form-campo">
         <label htmlFor="alta-camion-code">Código externo</label>
         <input
@@ -326,7 +432,16 @@ function FormularioAltaCamion({ onCreado }: { onCreado: () => void }) {
       )}
       <div className="form-acciones">
         <button type="submit" className="btn btn-primary" disabled={enviando}>
-          {enviando ? 'Registrando…' : 'Registrar camión'}
+          {enviando
+            ? modo === 'editar'
+              ? 'Guardando…'
+              : 'Registrando…'
+            : modo === 'editar'
+              ? 'Guardar cambios'
+              : 'Registrar camión'}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={onCancelar} disabled={enviando}>
+          Cancelar
         </button>
       </div>
     </form>

@@ -1,12 +1,23 @@
 import axios from 'axios'
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { crearChofer, listarChoferes, obtenerChofer, type ChoferDetalle, type ChoferResumen } from '../api/referenciasApi'
+import {
+  crearChofer,
+  eliminarChofer,
+  listarChoferes,
+  modificarChofer,
+  obtenerChofer,
+  type ChoferDetalle,
+  type ChoferResumen,
+} from '../api/referenciasApi'
 import { AreaHeader } from '../components/AreaHeader'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { useAuth } from '../auth/useAuth'
 import { erroresDeCampoPorNombre, mensajeDeErrorHttp } from '../utils/erroresApi'
 import './CamionesPage.css'
 
-/** Gestión de choferes: mismo criterio que CamionesPage. */
+type FormularioChoferEstado = { modo: 'alta' } | { modo: 'editar'; chofer: ChoferDetalle } | null
+
+/** Gestión de choferes: mismo criterio que CamionesPage (incluida la ampliación de modificar/eliminar). */
 export function ChoferesPage() {
   const { roles } = useAuth()
   const esSupervisor = roles.includes('ROLE_SUPERVISOR')
@@ -20,7 +31,11 @@ export function ChoferesPage() {
   const [error, setError] = useState<string | null>(null)
   const [expandidoId, setExpandidoId] = useState<number | null>(null)
   const [detalle, setDetalle] = useState<ChoferDetalle | null>(null)
-  const [mostrarAlta, setMostrarAlta] = useState(false)
+  const [formulario, setFormulario] = useState<FormularioChoferEstado>(null)
+  const [eliminarObjetivo, setEliminarObjetivo] = useState<ChoferResumen | null>(null)
+  const [eliminando, setEliminando] = useState(false)
+  const [errorEliminacion, setErrorEliminacion] = useState<string | null>(null)
+  const [avisoAccion, setAvisoAccion] = useState('')
 
   const abortRef = useRef<AbortController | null>(null)
 
@@ -68,6 +83,41 @@ export function ChoferesPage() {
     obtenerChofer(id).then(setDetalle)
   }
 
+  function iniciarEdicion(id: number) {
+    setErrorEliminacion(null)
+    obtenerChofer(id).then((c) => setFormulario({ modo: 'editar', chofer: c }))
+  }
+
+  function pedirEliminacion(c: ChoferResumen) {
+    setErrorEliminacion(null)
+    setEliminarObjetivo(c)
+  }
+
+  function cancelarEliminacion() {
+    if (eliminando) return
+    setEliminarObjetivo(null)
+    setErrorEliminacion(null)
+  }
+
+  function confirmarEliminacion() {
+    if (!eliminarObjetivo || eliminando) return
+    const objetivo = eliminarObjetivo
+    setEliminando(true)
+    setErrorEliminacion(null)
+    eliminarChofer(objetivo.id)
+      .then(() => {
+        setAvisoAccion(`Chofer ${objetivo.externalCode} eliminado.`)
+        if (expandidoId === objetivo.id) {
+          setExpandidoId(null)
+          setDetalle(null)
+        }
+        setEliminarObjetivo(null)
+        cargar()
+      })
+      .catch((err) => setErrorEliminacion(mensajeDeErrorHttp(err)))
+      .finally(() => setEliminando(false))
+  }
+
   return (
     <>
       <AreaHeader area="Circuito de órdenes" ruta={[{ etiqueta: 'Panel', to: '/panel' }, { etiqueta: 'Choferes' }]} />
@@ -75,19 +125,38 @@ export function ChoferesPage() {
         <div className="camiones-header">
           <h1>Choferes</h1>
           {esSupervisor && (
-            <button type="button" className="btn btn-primary" onClick={() => setMostrarAlta((m) => !m)}>
-              {mostrarAlta ? 'Cancelar' : '+ Nuevo chofer'}
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setFormulario((f) => (f?.modo === 'alta' ? null : { modo: 'alta' }))}
+            >
+              {formulario?.modo === 'alta' ? 'Cancelar' : '+ Nuevo chofer'}
             </button>
           )}
         </div>
 
         {!esSupervisor && (
           <p className="asistente-nota">
-            Solo un supervisor puede registrar choferes nuevos. Como operador, podés consultarlos.
+            Solo un supervisor puede registrar, modificar o eliminar choferes. Como operador, podés consultarlos.
           </p>
         )}
 
-        {mostrarAlta && esSupervisor && <FormularioAltaChofer onCreado={() => { setMostrarAlta(false); cargar() }} />}
+        <span className="visually-hidden" role="status" aria-live="polite">
+          {avisoAccion}
+        </span>
+
+        {formulario && esSupervisor && (
+          <FormularioChofer
+            modo={formulario.modo}
+            chofer={formulario.modo === 'editar' ? formulario.chofer : undefined}
+            onGuardado={() => {
+              setFormulario(null)
+              setAvisoAccion(formulario.modo === 'editar' ? 'Chofer modificado.' : 'Chofer registrado.')
+              cargar()
+            }}
+            onCancelar={() => setFormulario(null)}
+          />
+        )}
 
         <form className="camiones-buscador" onSubmit={handleBuscarSubmit}>
           <label htmlFor="buscar-chofer" className="visually-hidden">
@@ -121,7 +190,7 @@ export function ChoferesPage() {
                 <th>Código externo</th>
                 <th>Nombre</th>
                 <th>Apellido</th>
-                <th>Detalle</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -132,9 +201,21 @@ export function ChoferesPage() {
                     <td>{c.nombre}</td>
                     <td>{c.apellido}</td>
                     <td>
-                      <button type="button" className="btn-link" onClick={() => expandir(c.id)}>
-                        {expandidoId === c.id ? 'Ocultar' : 'Ver detalle'}
-                      </button>
+                      <div className="camiones-acciones">
+                        <button type="button" className="btn-link" onClick={() => expandir(c.id)}>
+                          {expandidoId === c.id ? 'Ocultar' : 'Ver detalle'}
+                        </button>
+                        {esSupervisor && (
+                          <>
+                            <button type="button" className="btn-link" onClick={() => iniciarEdicion(c.id)}>
+                              Editar
+                            </button>
+                            <button type="button" className="btn-link btn-link-peligro" onClick={() => pedirEliminacion(c)}>
+                              Eliminar
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                   {expandidoId === c.id && (
@@ -176,15 +257,43 @@ export function ChoferesPage() {
           </div>
         )}
       </main>
+
+      <ConfirmDialog
+        abierto={eliminarObjetivo !== null}
+        titulo="¿Eliminar chofer?"
+        descripcion={
+          eliminarObjetivo
+            ? `Se eliminará al chofer ${eliminarObjetivo.nombre} ${eliminarObjetivo.apellido} (${eliminarObjetivo.externalCode}).`
+            : ''
+        }
+        confirmando={eliminando}
+        error={errorEliminacion}
+        onConfirmar={confirmarEliminacion}
+        onCancelar={cancelarEliminacion}
+      />
     </>
   )
 }
 
-function FormularioAltaChofer({ onCreado }: { onCreado: () => void }) {
-  const [externalCode, setExternalCode] = useState('')
-  const [nombre, setNombre] = useState('')
-  const [apellido, setApellido] = useState('')
-  const [documento, setDocumento] = useState('')
+/**
+ * Alta o modificación de un chofer (ampliación del ABM), mismo criterio
+ * que FormularioCamion en CamionesPage.tsx.
+ */
+function FormularioChofer({
+  modo,
+  chofer,
+  onGuardado,
+  onCancelar,
+}: {
+  modo: 'alta' | 'editar'
+  chofer?: ChoferDetalle
+  onGuardado: () => void
+  onCancelar: () => void
+}) {
+  const [externalCode, setExternalCode] = useState(chofer?.externalCode ?? '')
+  const [nombre, setNombre] = useState(chofer?.nombre ?? '')
+  const [apellido, setApellido] = useState(chofer?.apellido ?? '')
+  const [documento, setDocumento] = useState(chofer?.documento ?? '')
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [erroresCampo, setErroresCampo] = useState<Record<string, string>>({})
@@ -204,19 +313,15 @@ function FormularioAltaChofer({ onCreado }: { onCreado: () => void }) {
     }
     setEnviando(true)
     setError(null)
-    crearChofer({
+    const datos = {
       externalCode: externalCode.trim(),
       nombre: nombre.trim(),
       apellido: apellido.trim(),
       documento: documento.trim() || undefined,
-    })
-      .then(() => {
-        setExternalCode('')
-        setNombre('')
-        setApellido('')
-        setDocumento('')
-        onCreado()
-      })
+    }
+    const solicitud = modo === 'editar' && chofer ? modificarChofer(chofer.id, datos) : crearChofer(datos)
+    solicitud
+      .then(() => onGuardado())
       .catch((err) => {
         setErroresCampo(erroresDeCampoPorNombre(err))
         setError(mensajeDeErrorHttp(err))
@@ -225,7 +330,8 @@ function FormularioAltaChofer({ onCreado }: { onCreado: () => void }) {
   }
 
   return (
-    <form className="camiones-alta-form" onSubmit={handleSubmit} noValidate>
+    <form className="camiones-alta-form" onSubmit={handleSubmit} noValidate aria-label={modo === 'editar' ? 'Editar chofer' : 'Nuevo chofer'}>
+      <h2>{modo === 'editar' ? `Editar chofer (${chofer?.externalCode})` : 'Nuevo chofer'}</h2>
       <div className="form-campo">
         <label htmlFor="alta-chofer-code">Código externo</label>
         <input
@@ -317,7 +423,16 @@ function FormularioAltaChofer({ onCreado }: { onCreado: () => void }) {
       )}
       <div className="form-acciones">
         <button type="submit" className="btn btn-primary" disabled={enviando}>
-          {enviando ? 'Registrando…' : 'Registrar chofer'}
+          {enviando
+            ? modo === 'editar'
+              ? 'Guardando…'
+              : 'Registrando…'
+            : modo === 'editar'
+              ? 'Guardar cambios'
+              : 'Registrar chofer'}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={onCancelar} disabled={enviando}>
+          Cancelar
         </button>
       </div>
     </form>

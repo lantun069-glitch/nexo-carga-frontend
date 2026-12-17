@@ -163,3 +163,33 @@ export async function registrarPesajeFinal(
   )
   return response.data
 }
+
+/**
+ * Modificacion de los datos de recepcion de una orden (ampliacion del ABM,
+ * ROLE_SUPERVISOR exclusivo en el backend), permitida unicamente mientras
+ * la orden este en estado 1 - el backend rechaza con 409 fuera de ese
+ * estado. No incluye camion/chofer/cliente/producto ni orderNumber: mismo
+ * contrato que OrdenModificacionRequest del backend.
+ */
+export interface ModificarOrdenInput {
+  fechaCargaPrevista: string
+  presetKg: number
+}
+
+export async function modificarOrden(
+  orderNumber: number,
+  input: ModificarOrdenInput,
+  signal?: AbortSignal,
+): Promise<OrdenDetalle> {
+  const response = await httpClient.put<OrdenDetalle>(`/api/v1/orders/${orderNumber}`, input, { signal })
+  return response.data
+}
+
+/**
+ * Eliminacion de una orden (ampliacion del ABM, ROLE_SUPERVISOR
+ * exclusivo), permitida unicamente mientras la orden este en estado 1 -
+ * el backend rechaza con 409 fuera de ese estado.
+ */
+export async function eliminarOrden(orderNumber: number, signal?: AbortSignal): Promise<void> {
+  await httpClient.delete(`/api/v1/orders/${orderNumber}`, { signal })
+}

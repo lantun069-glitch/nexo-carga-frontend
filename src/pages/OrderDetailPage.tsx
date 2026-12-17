@@ -1,10 +1,12 @@
 import axios from 'axios'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { obtenerAlarmas, obtenerHistorialEstados, type HistorialEstadoOrden } from '../api/ordersApi'
 import {
   activarOrden,
   cerrarOrden,
+  eliminarOrden,
+  modificarOrden,
   obtenerDetalleOrden,
   obtenerHistoricoOrden,
   registrarPesajeFinal,
@@ -13,10 +15,12 @@ import {
   type OrdenDetalle,
 } from '../api/ordenDetalleApi'
 import { AreaHeader } from '../components/AreaHeader'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { EstadoBadge } from '../components/EstadoBadge'
+import { useAuth } from '../auth/useAuth'
 import { ESTADO_LABELS } from '../domain/estados'
 import { INTERVALO_POLLING_MS, usePolling } from '../hooks/usePolling'
-import { mensajeDeErrorHttp } from '../utils/erroresApi'
+import { erroresDeCampoPorNombre, mensajeDeErrorHttp } from '../utils/erroresApi'
 import { ayudaDecimal, validarDecimal, validarEntero } from '../utils/validacion'
 import {
   formatearCaudalKgH,
@@ -51,6 +55,9 @@ interface VolverState {
 export function OrderDetailPage() {
   const { orderNumber: orderNumberParam } = useParams<{ orderNumber: string }>()
   const location = useLocation()
+  const navigate = useNavigate()
+  const { roles } = useAuth()
+  const esSupervisor = roles.includes('ROLE_SUPERVISOR')
   const volverA = (location.state as VolverState | null)?.volver ?? '/ordenes'
   const orderNumber = Number(orderNumberParam)
   const numeroValido = orderNumberParam !== undefined && orderNumberParam !== '' && !Number.isNaN(orderNumber)
@@ -143,7 +150,13 @@ export function OrderDetailPage() {
 
         {detalle && (
           <>
-            <SeccionDatosAsociados detalle={detalle} />
+            <SeccionDatosAsociados
+              detalle={detalle}
+              orderNumber={orderNumber}
+              esSupervisor={esSupervisor}
+              onCambio={cargar}
+              onEliminada={() => navigate(volverA)}
+            />
             <SeccionProgreso detalle={detalle} />
             <SeccionHistorialEstados historial={historialEstados} />
             <SeccionTelemetria detalle={detalle} historico={historico} />
@@ -156,23 +169,269 @@ export function OrderDetailPage() {
   )
 }
 
-function SeccionDatosAsociados({ detalle }: { detalle: OrdenDetalle }) {
+/**
+ * Datos de recepción de la orden, más la ampliación del ABM (TP nuevo):
+ * modificar (solo fechaCargaPrevista/presetKg, igual criterio que
+ * OrdenModificacionRequest del backend) y eliminar, ambas exclusivas de
+ * ROLE_SUPERVISOR y solo mientras la orden esté en estado 1 - camión/
+ * chofer/cliente/producto no se editan acá (camión y chofer tienen su
+ * propia gestión en /camiones y /choferes; cliente/producto quedan
+ * fuera de esta ampliación).
+ */
+function SeccionDatosAsociados({
+  detalle,
+  orderNumber,
+  esSupervisor,
+  onCambio,
+  onEliminada,
+}: {
+  detalle: OrdenDetalle
+  orderNumber: number
+  esSupervisor: boolean
+  onCambio: () => void
+  onEliminada: () => void
+}) {
+  const [editando, setEditando] = useState(false)
+  const [confirmandoEliminacion, setConfirmandoEliminacion] = useState(false)
+  const [eliminando, setEliminando] = useState(false)
+  const [errorEliminacion, setErrorEliminacion] = useState<string | null>(null)
+  const puedeModificar = esSupervisor && detalle.estado === 1
+
+  function pedirEliminacion() {
+    setErrorEliminacion(null)
+    setConfirmandoEliminacion(true)
+  }
+
+  function cancelarEliminacion() {
+    if (eliminando) return
+    setConfirmandoEliminacion(false)
+    setErrorEliminacion(null)
+  }
+
+  function confirmarEliminacion() {
+    if (eliminando) return
+    setEliminando(true)
+    setErrorEliminacion(null)
+    eliminarOrden(orderNumber)
+      .then(() => onEliminada())
+      .catch((err) => {
+        setErrorEliminacion(mensajeDeErrorHttp(err))
+        setEliminando(false)
+      })
+  }
+
   return (
     <section className="detalle-bloque">
-      <h2>Datos de la orden</h2>
-      <div className="detalle-grid">
-        <Dato etiqueta="Preset" valor={formatearPesoKg(detalle.presetKg)} />
-        <Dato etiqueta="Fecha de carga prevista" valor={formatearFechaConMes(detalle.fechaCargaPrevista)} />
-        <Dato
-          etiqueta="Camión"
-          valor={`${detalle.camion.patente} (${detalle.camion.externalCode}), capacidad ${formatearPesoKg(detalle.camion.capacidadKg ?? null)}`}
-        />
-        <Dato etiqueta="Chofer" valor={`${detalle.chofer.nombre} ${detalle.chofer.apellido} (${detalle.chofer.externalCode})`} />
-        <Dato etiqueta="Cliente" valor={`${detalle.cliente.razonSocial} (${detalle.cliente.externalCode})`} />
-        <Dato etiqueta="Producto" valor={`${detalle.producto.nombre} (${detalle.producto.externalCode})`} />
+      <div className="detalle-datos-header">
+        <h2>Datos de la orden</h2>
+        {puedeModificar && !editando && (
+          <div className="detalle-datos-acciones">
+            <button type="button" className="btn-link" onClick={() => setEditando(true)}>
+              Editar
+            </button>
+            <button type="button" className="btn-link btn-link-peligro" onClick={pedirEliminacion}>
+              Eliminar orden
+            </button>
+          </div>
+        )}
       </div>
+
+      <ConfirmDialog
+        abierto={confirmandoEliminacion}
+        titulo="¿Eliminar orden?"
+        descripcion={`Se eliminará la orden ${orderNumber}.`}
+        confirmando={eliminando}
+        error={errorEliminacion}
+        onConfirmar={confirmarEliminacion}
+        onCancelar={cancelarEliminacion}
+      />
+
+      {editando ? (
+        <FormularioModificarOrden
+          detalle={detalle}
+          orderNumber={orderNumber}
+          onGuardado={() => {
+            setEditando(false)
+            onCambio()
+          }}
+          onCancelar={() => setEditando(false)}
+        />
+      ) : (
+        <div className="detalle-grid">
+          <Dato etiqueta="Preset" valor={formatearPesoKg(detalle.presetKg)} />
+          <Dato etiqueta="Fecha de carga prevista" valor={formatearFechaConMes(detalle.fechaCargaPrevista)} />
+          <Dato
+            etiqueta="Camión"
+            valor={`${detalle.camion.patente} (${detalle.camion.externalCode}), capacidad ${formatearPesoKg(detalle.camion.capacidadKg ?? null)}`}
+          />
+          <Dato etiqueta="Chofer" valor={`${detalle.chofer.nombre} ${detalle.chofer.apellido} (${detalle.chofer.externalCode})`} />
+          <Dato etiqueta="Cliente" valor={`${detalle.cliente.razonSocial} (${detalle.cliente.externalCode})`} />
+          <Dato etiqueta="Producto" valor={`${detalle.producto.nombre} (${detalle.producto.externalCode})`} />
+        </div>
+      )}
     </section>
   )
+}
+
+const HORAS_EDICION = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
+const MINUTOS_EDICION = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'))
+
+/**
+ * Formulario de modificación de fechaCargaPrevista/presetKg (PUT
+ * .../orders/{orderNumber}, ampliación del ABM). Precarga los valores
+ * actuales de la orden. Hora con dos <select> (no <input type="time">),
+ * mismo motivo que SelectorHora en NuevaOrdenPage: evita que el control
+ * nativo muestre 12 h con AM/PM según el idioma del navegador.
+ */
+function FormularioModificarOrden({
+  detalle,
+  orderNumber,
+  onGuardado,
+  onCancelar,
+}: {
+  detalle: OrdenDetalle
+  orderNumber: number
+  onGuardado: () => void
+  onCancelar: () => void
+}) {
+  const [fechaParte, horaParteInicial, minutoParteInicial] = partirFechaHora(detalle.fechaCargaPrevista)
+  const [fecha, setFecha] = useState(fechaParte)
+  const [horaParte, setHoraParte] = useState(horaParteInicial)
+  const [minutoParte, setMinutoParte] = useState(minutoParteInicial)
+  const [presetKg, setPresetKg] = useState(String(detalle.presetKg))
+  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [erroresCampo, setErroresCampo] = useState<Record<string, string>>({})
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (enviando) return
+    const errores: Record<string, string> = {}
+    if (!fecha || !horaParte || !minutoParte) errores.fecha = 'Complete la fecha y la hora.'
+    const errorPreset = validarDecimal(presetKg, 'el preset', { enteros: 12, decimales: 3, mayorQueCero: true })
+    if (errorPreset) errores.presetKg = errorPreset
+    setErroresCampo(errores)
+    if (Object.keys(errores).length > 0) return
+
+    setEnviando(true)
+    setError(null)
+    modificarOrden(orderNumber, {
+      fechaCargaPrevista: `${fecha}T${horaParte}:${minutoParte}`,
+      presetKg: Number(presetKg),
+    })
+      .then(() => onGuardado())
+      .catch((err) => {
+        setErroresCampo(erroresDeCampoPorNombre(err))
+        setError(mensajeDeErrorHttp(err))
+      })
+      .finally(() => setEnviando(false))
+  }
+
+  return (
+    <form className="detalle-form" onSubmit={handleSubmit} noValidate aria-label="Editar datos de la orden">
+      <fieldset className="asistente-fecha">
+        <legend>Fecha y hora previstas de carga</legend>
+        <div className="asistente-fecha-fila">
+          <div className="form-campo">
+            <label htmlFor="editar-orden-fecha">Fecha</label>
+            <input
+              id="editar-orden-fecha"
+              type="date"
+              value={fecha}
+              onChange={(e) => setFecha(e.target.value)}
+              disabled={enviando}
+              aria-invalid={Boolean(erroresCampo.fecha)}
+              aria-describedby={erroresCampo.fecha ? 'editar-orden-fecha-error' : undefined}
+            />
+          </div>
+          <div className="form-campo">
+            <label htmlFor="editar-orden-hora-h">Hora (0-23)</label>
+            <select
+              id="editar-orden-hora-h"
+              value={horaParte}
+              onChange={(e) => setHoraParte(e.target.value)}
+              disabled={enviando}
+            >
+              <option value="">Elegir hora</option>
+              {HORAS_EDICION.map((h) => (
+                <option key={h} value={h}>
+                  {h}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="form-campo">
+            <label htmlFor="editar-orden-hora-m">Minuto (0-59)</label>
+            <select
+              id="editar-orden-hora-m"
+              value={minutoParte}
+              onChange={(e) => setMinutoParte(e.target.value)}
+              disabled={enviando}
+            >
+              <option value="">Elegir minuto</option>
+              {MINUTOS_EDICION.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        {erroresCampo.fecha && (
+          <p className="campo-error" id="editar-orden-fecha-error" role="alert">
+            {erroresCampo.fecha}
+          </p>
+        )}
+      </fieldset>
+
+      <div className="form-campo">
+        <label htmlFor="editar-orden-preset">Cantidad prevista de carga (kg)</label>
+        <input
+          id="editar-orden-preset"
+          type="number"
+          step="0.001"
+          value={presetKg}
+          onChange={(e) => {
+            setPresetKg(e.target.value)
+            if (erroresCampo.presetKg) setErroresCampo((p) => ({ ...p, presetKg: '' }))
+          }}
+          disabled={enviando}
+          aria-invalid={Boolean(erroresCampo.presetKg)}
+          aria-describedby={erroresCampo.presetKg ? 'editar-orden-preset-ayuda editar-orden-preset-error' : 'editar-orden-preset-ayuda'}
+        />
+        <p className="form-campo-ayuda" id="editar-orden-preset-ayuda">
+          {ayudaDecimal({ enteros: 12, decimales: 3, mayorQueCero: true })}
+        </p>
+        {erroresCampo.presetKg && (
+          <p className="campo-error" id="editar-orden-preset-error" role="alert">
+            {erroresCampo.presetKg}
+          </p>
+        )}
+      </div>
+
+      {error && (
+        <p className="state-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="form-acciones">
+        <button type="submit" className="btn btn-primary" disabled={enviando}>
+          {enviando ? 'Guardando…' : 'Guardar cambios'}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={onCancelar} disabled={enviando}>
+          Cancelar
+        </button>
+      </div>
+    </form>
+  )
+}
+
+/** "yyyy-MM-ddTHH:mm[:ss...]" (contrato de fechaCargaPrevista, sin offset) a sus 3 partes para precargar el formulario. */
+function partirFechaHora(fechaCargaPrevista: string): [string, string, string] {
+  const [fecha, horaCompleta] = fechaCargaPrevista.split('T')
+  const [hora, minuto] = (horaCompleta ?? '').split(':')
+  return [fecha ?? '', hora ?? '', minuto ?? '']
 }
 
 function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {

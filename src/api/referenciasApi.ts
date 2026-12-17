@@ -59,6 +59,26 @@ export async function crearCamion(input: CamionAltaInput, signal?: AbortSignal):
   return response.data
 }
 
+/** Modificacion (ampliacion del ABM, ROLE_SUPERVISOR exclusivo en el backend). Mismos campos que el alta. */
+export type CamionModificacionInput = CamionAltaInput
+
+export async function modificarCamion(
+  id: number,
+  input: CamionModificacionInput,
+  signal?: AbortSignal,
+): Promise<CamionDetalle> {
+  const response = await httpClient.put<CamionDetalle>(`/api/v1/camiones/${id}`, input, { signal })
+  return response.data
+}
+
+/**
+ * Eliminacion (ampliacion del ABM, ROLE_SUPERVISOR exclusivo). El backend
+ * rechaza con 409 si el camión tiene alguna orden asociada.
+ */
+export async function eliminarCamion(id: number, signal?: AbortSignal): Promise<void> {
+  await httpClient.delete(`/api/v1/camiones/${id}`, { signal })
+}
+
 export interface ChoferResumen {
   id: number
   externalCode: string
@@ -101,6 +121,26 @@ export interface ChoferAltaInput {
 export async function crearChofer(input: ChoferAltaInput, signal?: AbortSignal): Promise<ChoferDetalle> {
   const response = await httpClient.post<ChoferDetalle>('/api/v1/choferes', input, { signal })
   return response.data
+}
+
+/** Modificacion (ampliacion del ABM, ROLE_SUPERVISOR exclusivo en el backend). Mismos campos que el alta. */
+export type ChoferModificacionInput = ChoferAltaInput
+
+export async function modificarChofer(
+  id: number,
+  input: ChoferModificacionInput,
+  signal?: AbortSignal,
+): Promise<ChoferDetalle> {
+  const response = await httpClient.put<ChoferDetalle>(`/api/v1/choferes/${id}`, input, { signal })
+  return response.data
+}
+
+/**
+ * Eliminacion (ampliacion del ABM, ROLE_SUPERVISOR exclusivo). El backend
+ * rechaza con 409 si el chofer tiene alguna orden asociada.
+ */
+export async function eliminarChofer(id: number, signal?: AbortSignal): Promise<void> {
+  await httpClient.delete(`/api/v1/choferes/${id}`, { signal })
 }
 
 export interface ClienteResumen {

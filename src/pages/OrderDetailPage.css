@@ -186,3 +186,57 @@
   font-size: 0.9rem;
   margin: 0 0 var(--space-3) 0;
 }
+
+/* Ampliación del ABM: encabezado de "Datos de la orden" con las
+   acciones de editar/eliminar (ROLE_SUPERVISOR, solo en estado 1). */
+.detalle-datos-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.detalle-datos-acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.btn-link-peligro {
+  color: var(--color-danger);
+}
+
+/* Fieldset de fecha/hora del formulario de edición: mismo criterio
+   visual que .asistente-fecha/.asistente-fecha-fila en NuevaOrdenPage.css
+   (reutilizado acá en vez de importar esa hoja de estilos de otra
+   página). Sin margin propio: .detalle-form (flex column) ya separa
+   este fieldset del campo siguiente con su `gap`, más el margin-top
+   que .form-campo (index.css) ya aplica a ese campo siguiente -
+   agregar un margin acá además de eso duplicaba el espaciado respecto
+   del resto del formulario. */
+.asistente-fecha {
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.asistente-fecha legend {
+  padding: 0 var(--space-1);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.asistente-fecha-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.asistente-fecha-fila > .form-campo {
+  flex: 1 1 160px;
+  margin-top: 0;
+}

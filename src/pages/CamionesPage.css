@@ -44,6 +44,11 @@
   box-sizing: border-box;
 }
 
+.camiones-alta-form h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
 .camiones-alta-form label {
   font-size: 0.85rem;
   font-weight: 600;
@@ -65,4 +70,16 @@
 .camiones-detalle-fila {
   background-color: var(--color-chrome);
   font-size: 0.85rem;
+}
+
+.camiones-acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+  column-gap: var(--space-3);
+}
+
+.btn-link-peligro {
+  color: var(--color-danger);
 }
